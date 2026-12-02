@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+instance/
+*.db
+*.sqlite
+
+# Biometric / personal data - NEVER COMMIT
+backend/data/faces/
+backend/data/**
+exports/
+*.csv
+*.xlsx
+
+# Frontend
+node_modules/
+dist/
+
+# Logs / editor / OS
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

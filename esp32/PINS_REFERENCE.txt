@@ -1,0 +1,12 @@
+SmartAttend locked hardware pins
+RED LED   GPIO47
+GREEN LED GPIO21
+BLUE LED  GPIO20
+BUZZER    GPIO0
+OLED SDA  GPIO2
+OLED SCL  GPIO1
+AS608 TX -> ESP32 GPIO46
+AS608 RX -> ESP32 GPIO3
+
+ESP32 backend discovery remains automatic; do not hardcode a laptop IP.
+Use the Batch 1 FINAL firmware as the kiosk firmware baseline.
