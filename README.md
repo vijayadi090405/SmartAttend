@@ -9,7 +9,7 @@
 ![ESP32](https://img.shields.io/badge/ESP32--S3-E7352C?logo=espressif&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-[Architecture](#architecture) · [Local setup](#local-development-setup) · [Kiosk setup](#esp32-kiosk-setup)
+[Demo](https://smartattend-djib.netlify.app) · [Local setup](#local-development-setup) · [Kiosk setup](#esp32-kiosk-setup)
 
 </div>
 
@@ -64,9 +64,9 @@ The supplied configuration uses the Flask API on TCP port `8000`, UDP discovery 
 
 ## Demo and privacy
 
-- **Walkthrough video:** `<!-- Add video URL -->`
-- **Screenshots:** `assets/screenshots/` (use synthetic test records only)
-- **Live demo:** Add the deployed frontend URL here after testing with synthetic records only.
+- **Live demo:** 
+
+https://smartattend-djib.netlify.app
 - **Deployment note:** The hosted dashboard/API is a portfolio demo. Cloud hosting does not support the firmware's LAN UDP auto-discovery; ESP32 cloud connectivity requires a separate authenticated HTTPS device-registration redesign.
 
 Never put real face images, biometric templates, fingerprint records, student details, or a database dump in screenshots, sample data, or the public repository. A public demo should use synthetic identities and a clearly separated demo database.
