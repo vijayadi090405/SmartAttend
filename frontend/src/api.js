@@ -1,5 +1,5 @@
 const KIOSK_ID = "KIOSK_01";
-const B = import.meta.env.VITE_API_BASE || "http://localhost:8000/api";
+const B = import.meta.env.VITE_API_BASE || "/api";
 
 async function r(path, options = {}) {
   const token = localStorage.sa_token;

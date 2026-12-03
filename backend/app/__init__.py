@@ -48,13 +48,23 @@ def create_app():
     app.config["KIOSK_API_KEY"] = os.getenv("KIOSK_API_KEY", "smartattend-dev-key")
     app.config["ADMIN_USERNAME"] = os.getenv("ADMIN_USERNAME", "admin")
     app.config["ADMIN_PASSWORD"] = os.getenv("ADMIN_PASSWORD", "smartattend")
+    if os.getenv("APP_ENV", "development").lower() == "production":
+        if app.config["ADMIN_PASSWORD"] == "smartattend" or len(app.config["ADMIN_PASSWORD"]) < 16:
+            raise RuntimeError("Set a unique ADMIN_PASSWORD of at least 16 characters")
+        if app.config["KIOSK_API_KEY"] == "smartattend-dev-key" or len(app.config["KIOSK_API_KEY"]) < 24:
+            raise RuntimeError("Set a unique KIOSK_API_KEY of at least 24 characters")
     app.config["FACE_THRESHOLD"] = float(os.getenv("FACE_THRESHOLD", "70"))
     db.init_app(app)
-    CORS(app)
+    allowed_origins = os.getenv("CORS_ORIGINS", "*")
+    CORS(app, resources={r"/api/*": {"origins": [x.strip() for x in allowed_origins.split(",") if x.strip()]}})
 
     from .models import Student, Attendance, Log, Device, AdminSession, Batch, TimetableEntry, SystemSetting, BiometricEvent, VerificationAttempt
     from .routes import api, ensure_seed_data
     app.register_blueprint(api, url_prefix="/api")
+
+    @app.get("/health")
+    def health():
+        return {"ok": True, "service": "smartattend-api"}
 
     with app.app_context():
         db.create_all()

@@ -20,11 +20,11 @@
 
 const char* DEVICE_ID = "KIOSK_01";
 const char* DISCOVERY = "SMARTATTEND_DISCOVER_V1";
-const char* KEY = "smartattend-dev-key";
+const char* KEY = "REPLACE_WITH_SAME_KIOSK_API_KEY_AS_BACKEND";
 const uint16_t DISCOVERY_PORT = 4210;
 
 const char* SETUP_AP_SSID = "SmartAttend-Kiosk";
-const char* SETUP_AP_PASSWORD = "hehehehe";
+const char* SETUP_AP_PASSWORD = "CHANGE_THIS_SETUP_PASSWORD";
 const IPAddress SETUP_IP(192, 168, 4, 1);
 
 Preferences prefs;

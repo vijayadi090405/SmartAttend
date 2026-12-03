@@ -14,8 +14,8 @@ const RETENTION_OPTIONS = [3, 6, 9, 12, 15];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function Login({ onLogin }) {
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("smartattend");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit() {
@@ -30,7 +30,7 @@ function Login({ onLogin }) {
     <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} /></label>
     {error && <div className="error"><AlertCircle size={16}/>{error}</div>}
     <button className="primary full" disabled={busy} onClick={submit}>{busy ? "Signing in…" : "Sign in"}</button>
-    <small className="muted">Default MVP credentials: admin / smartattend.</small>
+    <small className="muted">Enter the administrator credentials configured for this deployment.</small>
   </div></div>;
 }
 

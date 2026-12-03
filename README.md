@@ -66,7 +66,8 @@ The supplied configuration uses the Flask API on TCP port `8000`, UDP discovery 
 
 - **Walkthrough video:** `<!-- Add video URL -->`
 - **Screenshots:** `assets/screenshots/` (use synthetic test records only)
-- **Live demo:** `<!-- Add only after security/privacy review -->`
+- **Live demo:** Add the deployed frontend URL here after testing with synthetic records only.
+- **Deployment note:** The hosted dashboard/API is a portfolio demo. Cloud hosting does not support the firmware's LAN UDP auto-discovery; ESP32 cloud connectivity requires a separate authenticated HTTPS device-registration redesign.
 
 Never put real face images, biometric templates, fingerprint records, student details, or a database dump in screenshots, sample data, or the public repository. A public demo should use synthetic identities and a clearly separated demo database.
 
@@ -183,3 +184,44 @@ The supplied README describes automatic backend discovery over UDP `4210`; norma
 - [ ] Document the exact firmware library versions and wiring.
 - [ ] Add TLS/authenticated device communication for deployments beyond a trusted LAN.
 - [ ] Add privacy, retention, and deletion documentation.
+
+
+## Free portfolio deployment (dashboard/API only)
+
+This deployment is intended for a public portfolio demonstration with synthetic records. Do not enter real student data, face images, fingerprint data, or other biometric information. The hosted SQLite database on Render Free is temporary and can be reset on restarts, redeploys, or spin-downs.
+
+### Backend — Render
+
+Create a Render **Web Service** from this repository:
+
+- Root Directory: `backend`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `gunicorn run:app --workers 1 --threads 4 --timeout 120`
+- Health Check Path: `/health`
+- Instance: Free
+
+Set these environment variables in Render before deployment:
+
+- `APP_ENV=production`
+- `ADMIN_USERNAME` = a private username
+- `ADMIN_PASSWORD` = a unique password of at least 16 characters
+- `KIOSK_API_KEY` = a random key of at least 24 characters
+- `CORS_ORIGINS` = your Netlify site origin, e.g. `https://your-site.netlify.app`
+- `DATABASE_URL=sqlite:///smartattend.db` (demo-only; data is ephemeral)
+
+Do not use the example credentials. Keep the kiosk key private.
+
+### Frontend — Netlify
+
+Import this repository as a Netlify site:
+
+- Base directory: `frontend`
+- Build command: `npm ci && npm run build`
+- Publish directory: `dist`
+- Environment variable: `VITE_API_BASE=https://YOUR-RENDER-SERVICE.onrender.com/api`
+
+Replace the value with the actual Render service URL, then redeploy. Set the Render `CORS_ORIGINS` variable to the exact Netlify site origin and redeploy the backend.
+
+### ESP32 hardware limitation
+
+The current firmware discovers the backend using UDP broadcast on the same local network and then communicates over plain HTTP. Public cloud hosts do not forward LAN UDP broadcast, and plain HTTP is not suitable for sending biometric/device traffic over the internet. The firmware therefore remains a **local-network prototype** and is not connected to this hosted demo. Do not flash the placeholder kiosk key or setup AP password; configure unique values first. A future cloud-connected version needs HTTPS/TLS, secure device provisioning, and a device-authentication flow.
