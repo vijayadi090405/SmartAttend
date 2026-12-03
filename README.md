@@ -9,7 +9,7 @@
 ![ESP32](https://img.shields.io/badge/ESP32--S3-E7352C?logo=espressif&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-[Demo](https://smartattend-djib.netlify.app) · [Local setup](#local-development-setup) · [Kiosk setup](#esp32-kiosk-setup)
+[Demo](https://vsmartattend.netlify.app) · [Local setup](#local-development-setup) · [Kiosk setup](#esp32-kiosk-setup)
 
 </div>
 
