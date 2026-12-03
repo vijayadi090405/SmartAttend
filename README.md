@@ -1,227 +1,169 @@
 <div align="center">
 
-# SmartAttend
+# 🪪 SmartAttend
 
-**A biometric attendance prototype combining a web-based admin dashboard and an ESP32-S3 kiosk.**
+**A biometric attendance system with face recognition and fingerprint verification. An ESP32-S3 kiosk captures attendance and a React dashboard manages everything.**
 
-![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
-![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
-![ESP32](https://img.shields.io/badge/ESP32--S3-E7352C?logo=espressif&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![React](https://img.shields.io/badge/React-18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-LBPH-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![ESP32-S3](https://img.shields.io/badge/ESP32--S3-kiosk-E7352C?style=flat-square&logo=espressif&logoColor=white)
 
-[Demo](https://vsmartattend.netlify.app) · [Local setup](#local-development-setup) · [Kiosk setup](#esp32-kiosk-setup)
+### [🌐 Live demo](https://vsmartattend.netlify.app) · [Quick start](#-quick-start) · [Kiosk setup](#-esp32-s3-kiosk-setup) · [Architecture](#%EF%B8%8F-architecture)
 
 </div>
 
-## Overview
+---
 
-SmartAttend is a multi-device biometric attendance prototype. It combines a React admin interface, a Flask API, a local SQLite database, and an ESP32-S3 kiosk with camera and fingerprint hardware. The system is designed so administrators can manage attendance and device settings from a central interface while supported kiosk devices communicate with the backend over the local network.
+## 💡 What it does
 
-The project includes configurable verification modes, including face-only, fingerprint-only, and combined face-plus-fingerprint verification. It also supports selecting whether biometric capture is performed by the PC or kiosk, according to the supplied project configuration.
+Students walk up to a kiosk, show their **face** and/or scan a **fingerprint**, and attendance is recorded against the current class in the timetable, with duplicate scans blocked. Admins manage students, batches, timetables, devices and exports from a web dashboard.
 
-## Features
+## ✨ Features
 
-- Admin dashboard for student, attendance, timetable, device, settings, logs, and export workflows.
-- Face-recognition workflow using the backend face engine and camera input.
-- Fingerprint sensor integration through the ESP32-S3 kiosk firmware.
-- Configurable face/fingerprint verification rules and capture sources.
-- Multi-device kiosk discovery over UDP on the local network.
-- Kiosk HTTP communication with the backend.
-- SQLite persistence through Flask-SQLAlchemy.
-- Attendance export and optional Telegram notification settings.
-- Light/dark appearance and responsive admin UI.
+**Admin dashboard**
+- 📊 Live dashboard of today's attendance
+- 👩‍🎓 Students and batches: add, edit, enrol face and fingerprint
+- 🗓️ Timetable: attendance is linked to the scheduled class
+- 📥 **Excel export** of attendance (`.xlsx`)
+- 🖥️ Device management: kiosk status, mode switching and Wi-Fi config
+- 🔔 Optional **Telegram notifications**
+- 📜 Activity logs, light/dark theme, responsive layout
 
-## Architecture
+**Biometrics**
+- 🙂 **Face recognition** with OpenCV (Haar cascade detection + LBPH recognition, configurable threshold)
+- 👆 **Fingerprint** enrol, verify and delete on an AS608 sensor
+- 🔀 Three verification modes: **face only**, **fingerprint only** or **face + fingerprint**
+- 📷 Capture from the kiosk camera or the PC
 
-```text
-React + Vite Admin UI
-        |
-        | HTTP API
-        v
-Flask + SQLAlchemy backend  <---- UDP discovery (port 4210)
-        |                              ^
-        v                              |
-SQLite database                  ESP32-S3 kiosk
-                                       ├── Camera (OV3660)
-                                       ├── AS608 fingerprint sensor
-                                       ├── OLED display
-                                       ├── LEDs / buzzer
-                                       └── Wi-Fi HTTP interface
+**Kiosk (ESP32-S3)**
+- 📡 Finds the backend on its own over **UDP broadcast**, with no hard-coded IP
+- 📶 First-boot **Wi-Fi setup portal** (`SmartAttend-Kiosk` access point → `http://192.168.4.1`)
+- 🖥️ OLED status screen, RGB LEDs and buzzer feedback
+- 💓 Heartbeats so the dashboard shows which kiosks are online
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    UI[React Admin UI<br/>:5173] -- REST /api --> API[Flask + SQLAlchemy<br/>:8000]
+    API --> DB[(SQLite)]
+    API --> FE[OpenCV face engine]
+    K[ESP32-S3 Kiosk<br/>OV3660 cam · AS608 · OLED] -- UDP 4210 discovery --> API
+    K -- HTTP + kiosk key --> API
+    API -. optional .-> TG[Telegram]
 ```
 
-The supplied configuration uses the Flask API on TCP port `8000`, UDP discovery on port `4210`, the Vite development server on port `5173`, and the kiosk HTTP interface on port `80`.
+## 🚀 Quick start
 
-## Technology stack
-
-- React 18 and Vite
-- JavaScript, HTML, CSS
-- Python and Flask
-- Flask-CORS and Flask-SQLAlchemy
-- SQLite
-- OpenCV (contrib build)
-- ESP32-S3 Arduino firmware
-- OV3660 camera, AS608 fingerprint sensor, SSD1306 OLED, LEDs, buzzer
-
-## Demo and privacy
-
-- **Live demo:** 
-
-https://smartattend-djib.netlify.app
-- **Deployment note:** The hosted dashboard/API is a portfolio demo. Cloud hosting does not support the firmware's LAN UDP auto-discovery; ESP32 cloud connectivity requires a separate authenticated HTTPS device-registration redesign.
-
-Never put real face images, biometric templates, fingerprint records, student details, or a database dump in screenshots, sample data, or the public repository. A public demo should use synthetic identities and a clearly separated demo database.
-
-## Repository structure
-
-```text
-smartattend/
-├── backend/
-│   ├── app/
-│   ├── requirements.txt
-│   ├── run.py
-│   ├── .env.example
-│   ├── data/              # runtime-only biometric files; keep private/ignored
-│   └── instance/           # runtime database; ignored
-├── frontend/
-│   ├── package.json
-│   ├── index.html
-│   └── src/
-├── esp32/
-│   └── SmartAttend_Kiosk_Realtime/
-│       └── SmartAttend_Kiosk_Realtime.ino
-├── docs/
-│   ├── hardware-and-pins.md
-│   └── screenshots/
-├── README.md
-└── .gitignore
-```
-
-## Local development setup
-
-### Prerequisites
-
-- Python 3.10+ compatible with the pinned backend dependencies.
-- Node.js and npm.
-- Git.
-- A local network shared by the development computer and kiosk for device discovery.
-
-### 1. Clone the repository
+**Prerequisites:** Python 3.11, Node.js 18+ and Git.
 
 ```bash
 git clone https://github.com/vijayadi090405/smartattend.git
 cd smartattend
 ```
 
-### 2. Configure the backend
+**Terminal 1: backend**
 
 ```bash
 cd backend
 python -m venv .venv
-```
-
-Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-Copy-Item .env.example .env
-```
-
-macOS/Linux:
-
-```bash
-source .venv/bin/activate
-cp .env.example .env
-```
-
-Edit `.env` and replace all development credentials and kiosk keys. Do not use the sample defaults outside an isolated local test. Then install and run:
-
-```bash
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
-python run.py
+cp .env.example .env           # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-The backend listens on `0.0.0.0:8000` by default and starts the UDP discovery responder on port `4210`.
+Edit `backend/.env` and set your own `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `KIOSK_API_KEY`. Then:
 
-### 3. Start the frontend
+```bash
+python run.py                  # → http://localhost:8000  (health check: /health)
+```
 
-In a second terminal:
+**Terminal 2: frontend**
 
 ```bash
 cd frontend
+echo VITE_API_BASE=http://localhost:8000/api > .env.local
 npm install
-npm run dev
+npm run dev                    # → http://localhost:5173
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
+Sign in with the admin credentials from your `.env`. 🎉
 
-## ESP32 kiosk setup
+<details>
+<summary><b>⚙️ All backend environment variables</b></summary>
 
-The supplied firmware targets an ESP32-S3 build with the listed camera and peripheral wiring. Check `docs/hardware-and-pins.md` and the board-specific pin reference before wiring.
+| Variable | Default | Purpose |
+|---|---|---|
+| `APP_ENV` | `development` | In `production`, the app refuses to start with weak credentials |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | – | Dashboard login (password must be 16+ characters in production) |
+| `KIOSK_API_KEY` | – | Shared secret between backend and kiosk (24+ characters in production) |
+| `DATABASE_URL` | `sqlite:///smartattend.db` | SQLAlchemy database URL |
+| `CORS_ORIGINS` | `http://localhost:5173` | Allowed frontend origins |
+| `HOST` / `PORT` | `0.0.0.0` / `8000` | Bind address |
+| `FACE_THRESHOLD` | `70` | LBPH match threshold (lower = stricter) |
+| `ENABLE_DISCOVERY` | `0` | Set to `1` to answer kiosk UDP discovery on port 4210 (LAN only) |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | – | Optional notifications |
 
-1. Install Arduino IDE and the ESP32 board support package.
-2. Install the firmware's required camera, fingerprint, OLED, and networking libraries.
-3. Open `esp32/SmartAttend_Kiosk_Realtime/SmartAttend_Kiosk_Realtime.ino`.
-4. Configure the device's Wi-Fi and kiosk authentication settings using a secure local configuration method.
-5. Select the correct ESP32-S3 board and serial port, then upload the firmware.
-6. Connect the kiosk and backend to the same local network.
-7. Confirm the backend receives the kiosk heartbeat and that the device appears in the admin UI.
+</details>
 
-The supplied README describes automatic backend discovery over UDP `4210`; normal operation depends on network broadcast/discovery being permitted by the LAN.
+## 🔧 ESP32-S3 kiosk setup
 
-## Security and deployment notes
+**Hardware:** ESP32-S3 with an OV3660 camera, AS608 fingerprint sensor, SSD1306 OLED (I²C), RGB LEDs and a buzzer.
 
-- Biometric information is highly sensitive. Minimise collection, encrypt data at rest and in transit, restrict administrator access, and define retention/deletion policies.
-- Never commit `backend/instance/*.db`, `backend/data/faces/`, fingerprint data, real student records, or production exports.
-- Replace default admin credentials and kiosk API keys before use.
-- Do not expose the development Flask server directly to the public internet.
-- UDP discovery is a local-network feature and may not work across hosted/cloud networks. A cloud deployment would require a redesigned secure device-registration and communication flow.
-- Public demo should use fake identities and non-biometric sample records.
+| Peripheral | GPIO |
+|---|---|
+| Fingerprint RX / TX | 4 / 5 |
+| OLED SDA / SCL | 26 / 25 |
+| LED red / green / blue | 27 / 14 / 12 |
+| Buzzer | 13 |
 
-## Roadmap
+1. In the **Arduino IDE**, install the **esp32** board package (Espressif) and these libraries: **Adafruit Fingerprint Sensor**, **Adafruit SSD1306** and **Adafruit GFX**.
+2. Open `esp32/SmartAttend_Kiosk_Realtime/SmartAttend_Kiosk_Realtime.ino` and set:
+   - `KEY` to the **same value** as `KIOSK_API_KEY` in `backend/.env`
+   - `SETUP_AP_PASSWORD` to your own setup-portal password
+3. Select your ESP32-S3 board with **PSRAM enabled**, then upload.
+4. On first boot, connect to the **`SmartAttend-Kiosk`** Wi-Fi network, open **http://192.168.4.1** and enter your Wi-Fi details.
+5. Start the backend with `ENABLE_DISCOVERY=1` on the **same network**. The kiosk finds it automatically and shows up under **Devices** in the dashboard.
 
-- [ ] Add synthetic demo mode with no real biometric collection.
-- [ ] Add tests for enrolment, matching, duplicate scans, and attendance rules.
-- [ ] Document the exact firmware library versions and wiring.
-- [ ] Add TLS/authenticated device communication for deployments beyond a trusted LAN.
-- [ ] Add privacy, retention, and deletion documentation.
+## 📁 Project structure
 
+```text
+smartattend/
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py      # app factory, config checks, UDP discovery
+│   │   ├── routes.py        # REST API (/api/...)
+│   │   ├── models.py        # SQLAlchemy models
+│   │   └── face_engine.py   # OpenCV detection + LBPH recognition
+│   ├── run.py
+│   └── .env.example
+├── frontend/                # React + Vite admin dashboard
+├── esp32/SmartAttend_Kiosk_Realtime/   # kiosk firmware
+└── netlify.toml
+```
 
-## Free portfolio deployment (dashboard/API only)
+## ☁️ Deploy your own (dashboard + API)
 
-This deployment is intended for a public portfolio demonstration with synthetic records. Do not enter real student data, face images, fingerprint data, or other biometric information. The hosted SQLite database on Render Free is temporary and can be reset on restarts, redeploys, or spin-downs.
+| | Backend → **Render** | Frontend → **Netlify** |
+|---|---|---|
+| Root / base dir | `backend` | `frontend` |
+| Build | `pip install -r requirements.txt` | `npm ci && npm run build` |
+| Start / publish | `gunicorn run:app --workers 1 --threads 4 --timeout 120` | `dist` |
+| Env vars | `APP_ENV=production`, admin credentials, `KIOSK_API_KEY`, `CORS_ORIGINS=https://<your-site>.netlify.app` | `VITE_API_BASE=https://<your-render-app>.onrender.com/api` |
 
-### Backend — Render
+> [!NOTE]
+> The hosted demo is **dashboard-only with synthetic data**. Kiosks connect over the local network (UDP discovery + HTTP), so the hardware works with a backend on your LAN, not the cloud one. Render's free SQLite storage also resets on restart.
 
-Create a Render **Web Service** from this repository:
+## 🔒 Privacy
 
-- Root Directory: `backend`
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `gunicorn run:app --workers 1 --threads 4 --timeout 120`
-- Health Check Path: `/health`
-- Instance: Free
+Biometric data is sensitive. Never commit `instance/*.db`, face images or real student records. Use fake identities for demos.
 
-Set these environment variables in Render before deployment:
+## 🗺️ Roadmap
 
-- `APP_ENV=production`
-- `ADMIN_USERNAME` = a private username
-- `ADMIN_PASSWORD` = a unique password of at least 16 characters
-- `KIOSK_API_KEY` = a random key of at least 24 characters
-- `CORS_ORIGINS` = your Netlify site origin, e.g. `https://your-site.netlify.app`
-- `DATABASE_URL=sqlite:///smartattend.db` (demo-only; data is ephemeral)
-
-Do not use the example credentials. Keep the kiosk key private.
-
-### Frontend — Netlify
-
-Import this repository as a Netlify site:
-
-- Base directory: `frontend`
-- Build command: `npm ci && npm run build`
-- Publish directory: `dist`
-- Environment variable: `VITE_API_BASE=https://YOUR-RENDER-SERVICE.onrender.com/api`
-
-Replace the value with the actual Render service URL, then redeploy. Set the Render `CORS_ORIGINS` variable to the exact Netlify site origin and redeploy the backend.
-
-### ESP32 hardware limitation
-
-The current firmware discovers the backend using UDP broadcast on the same local network and then communicates over plain HTTP. Public cloud hosts do not forward LAN UDP broadcast, and plain HTTP is not suitable for sending biometric/device traffic over the internet. The firmware therefore remains a **local-network prototype** and is not connected to this hosted demo. Do not flash the placeholder kiosk key or setup AP password; configure unique values first. A future cloud-connected version needs HTTPS/TLS, secure device provisioning, and a device-authentication flow.
+- [ ] HTTPS and per-device keys so kiosks can talk to a cloud backend
+- [ ] Tests for enrolment, matching and duplicate-scan rules
+- [ ] Encrypted storage for face templates
